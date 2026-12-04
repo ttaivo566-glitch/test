@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test kết nối điện thoại ↔ máy tính (Firebase)</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#17302b;--mute:#5d726d;--line:#d5e0dd;--acc:#0f766e;--ok:#bdf0c8;--okink:#0b5a22;--bad:#b91c1c;--warn:#b45309}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.45 'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:19px;margin:4px 0 12px}h2{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.two{grid-template-columns:320px 1fr}}
+button,input,textarea{font:inherit}
+button{border:0;border-radius:10px;padding:11px 16px;min-height:46px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:#e4ecea;color:var(--ink)}button:disabled{opacity:.45}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
+.big{display:flex;gap:10px;flex-wrap:wrap}.big button{flex:1 1 200px;min-height:64px;font-size:18px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;background:#e4ecea;font-size:13px;font-weight:600}
+.chip.on{background:var(--ok);color:var(--okink)}.chip.off{background:#fde2e2;color:var(--bad)}
+#qr{text-align:center}#qr img{width:min(280px,100%);height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px;background:#fff}
+.code{font:700 18px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;text-align:center;word-break:break-all;margin:8px 0}
+small,.mute{color:var(--mute)}
+.di{display:flex;gap:8px;padding:4px 0;font-size:14px}.di i{font-style:normal;font-weight:700;width:18px;flex:none}
+.di.ok i{color:var(--okink)}.di.bad i{color:var(--bad)}.di.bad small{color:var(--bad)}.di.wait i{color:var(--warn)}
+.log{max-height:260px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#0f1f1c;color:#cfe9e3;border-radius:8px;padding:8px}
+.ln.in{color:#9be7ff}.ln.out{color:#ffe08a}.ln.bad{color:#ff9b9b}.ln.ok{color:#9dffb0}
+#plist div{padding:6px 10px;border-bottom:1px solid #edf2f1}#plist div.g{background:var(--ok);color:var(--okink)}
+#heard{font-size:20px;font-weight:700;min-height:30px;overflow-wrap:anywhere}
+#res{font-size:19px;font-weight:700;padding:12px;border-radius:10px;background:#eef3f2;margin-top:8px;overflow-wrap:anywhere}
+#res.ok{background:var(--ok);color:var(--okink)}#res.dup,#res.multi{background:#ffe9c7;color:#7a3d00}#res.nf{background:#fde2e2;color:var(--bad)}
+pre{background:#0f1f1c;color:#cfe9e3;padding:10px;border-radius:8px;overflow:auto;font-size:12.5px}
+ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Test kết nối điện thoại ↔ máy tính (Firebase)</h1>
+
+<!-- Chưa cấu hình Firebase -->
+<section id="setup" class="card" hidden>
+  <h2>Chưa dán cấu hình Firebase</h2>
+  <ol>
+    <li>Vào <b>console.firebase.google.com</b> → <b>Add project</b> (có thể tắt Google Analytics).</li>
+    <li><b>Build → Realtime Database → Create database</b> → chọn vị trí <b>Singapore</b> → chế độ <b>locked</b>.</li>
+    <li>Tab <b>Rules</b> → dán đoạn bên dưới → <b>Publish</b>.</li>
+    <li><b>Project settings (⚙) → Your apps → Web (&lt;/&gt;)</b> → đăng ký ứng dụng → chép khối <code>firebaseConfig</code>.</li>
+    <li>Dán vào mục <code>FIREBASE_CONFIG</code> ở đầu phần script của file này (nếu thiếu <code>databaseURL</code>, lấy ở trang Realtime Database), rồi tải lại lên GitHub.</li>
+  </ol>
+  <pre id="rules"></pre>
+  <button class="alt" id="copyrules">Chép Rules</button>
+</section>
+
+<!-- Chọn vai trò -->
+<section id="home" class="card" hidden>
+  <h2>Bạn dùng thiết bị này làm gì?</h2>
+  <div class="big">
+    <button id="bpc">💻 Máy tính<br><small style="color:#d8f3ee">hiện mã QR, nhận và dò</small></button>
+    <button id="bph" class="alt">📱 Điện thoại<br><small>nói và gửi sang máy tính</small></button>
+  </div>
+  <div id="phin" hidden style="margin-top:12px">
+    <p class="mute">Quét QR bằng camera điện thoại là vào thẳng. Nếu không quét được, nhập mã 16 ký tự hiện trên máy tính:</p>
+    <div class="row"><input id="codeIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bjoin">Vào</button></div>
+    <p id="joinErr" class="mute" style="color:var(--bad)"></p>
+  </div>
+</section>
+
+<!-- MÁY TÍNH -->
+<section id="pc" hidden>
+  <div class="two">
+    <div class="card">
+      <h2>1. Ghép nối</h2>
+      <div id="qr"><small>Đang tạo mã QR…</small></div>
+      <div class="code" id="code"></div>
+      <div class="row"><button class="alt" id="copylink">Chép liên kết</button><button class="alt" id="endpc">Kết thúc &amp; xóa dữ liệu</button></div>
+      <p style="margin:10px 0 0"><span class="chip" id="cFb">Firebase: …</span> <span class="chip" id="cPhone">Điện thoại: chưa vào</span></p>
+    </div>
+    <div class="card">
+      <h2>2. Nhận và dò thử</h2>
+      <p class="mute" style="margin-top:0">Danh sách mẫu (mỗi dòng một tên). Chữ từ điện thoại được dò ở đây, kết quả gửi ngược về điện thoại.</p>
+      <textarea id="src">Lê Minh Anh
+Nguyễn Văn An
+Trần Văn B
+Trần Văn B
+Phạm Thị Hoa</textarea>
+      <div id="plist" style="margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden"></div>
+      <div class="row">
+        <button class="alt" data-cmd="ok">Gửi âm OK</button><button class="alt" data-cmd="dup">Gửi âm Trùng</button>
+        <button class="alt" data-cmd="nf">Gửi âm Không có</button><button class="alt" data-cmd="multi">Gửi âm Nhiều dòng</button>
+      </div>
+    </div>
+  </div>
+  <div class="card"><h2>Nhật ký</h2><div class="log" id="logpc"></div></div>
+</section>
+
+<!-- ĐIỆN THOẠI -->
+<section id="ph" hidden>
+  <div class="card">
+    <p style="margin:0 0 8px"><span class="chip" id="cFb2">Firebase: …</span> <span class="chip" id="cPc">Máy tính: chưa thấy</span></p>
+    <div class="row"><button id="mic">🎤 Bắt đầu nghe</button><label style="flex:0 0 120px;font-size:13px" class="mute">Ngắt N giây<input id="N" type="number" min="0.5" max="10" step="0.5" value="2" inputmode="decimal"></label></div>
+    <div id="heard"></div>
+    <div id="res">Chưa có kết quả</div>
+    <div class="row" style="margin-top:10px"><button class="alt" id="ping">Đo độ trễ (10 lần)</button><button class="alt" id="beeptest">Thử âm</button></div>
+    <p id="pingout" class="mute" style="margin-bottom:0"></p>
+  </div>
+  <div class="card"><h2>Nhật ký</h2><div class="log" id="logph"></div></div>
+</section>
+
+<section class="card" id="diag" hidden>
+  <h2>Kiểm tra từng bước</h2>
+  <div id="diaglist"></div>
+</section>
+</main>
+
+<script>
+/* ===== DÁN CẤU HÌNH FIREBASE VÀO ĐÂY ===== */
+const FIREBASE_CONFIG={
+  apiKey:"DÁN_apiKey",
+  authDomain:"DÁN.firebaseapp.com",
+  databaseURL:"https://DÁN-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"DÁN",
+  appId:"DÁN"
+};
+/* ========================================= */
+
+const RULES=`{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[a-f0-9]{24}$/)",
+        ".write": "$room.matches(/^[a-f0-9]{24}$/)",
+        "up":   { "$m": { ".validate": "newData.child('c').isString() && newData.child('c').val().length < 1500" } },
+        "down": { "$m": { ".validate": "newData.child('c').isString() && newData.child('c').val().length < 1500" } }
+      }
+    }
+  }
+}`;
+
+(()=>{
+const $=id=>document.getElementById(id);
+const configured=!/DÁN/.test(JSON.stringify(FIREBASE_CONFIG));
+let FB,S,ROOM,KEY,role,peerSeen=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hhmmss=()=>{const d=new Date(),p=(n,l=2)=>String(n).padStart(l,'0');return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)}`};
+function log(box,msg,cls=''){const b=$(box),d=document.createElement('div');d.className='ln '+cls;d.textContent=hhmmss()+'  '+msg;b.prepend(d);while(b.children.length>80)b.lastChild.remove()}
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+
+/* ---------- kiểm tra từng bước ---------- */
+const STEPS={sdk:'Tải thư viện Firebase',conn:'Kết nối cơ sở dữ liệu',wr:'Ghi dữ liệu lên Firebase',cry:'Mã hóa trên trình duyệt',qr:'Tạo mã QR',mic:'Nhận dạng giọng nói',peer:'Thiết bị còn lại đã vào'};
+function diagInit(keys){$('diag').hidden=false;$('diaglist').innerHTML=keys.map(k=>`<div class="di wait" id="d_${k}"><i>…</i><div>${STEPS[k]} <small></small></div></div>`).join('')}
+function d(id,ok,txt){const el=$('d_'+id);if(!el)return;el.className='di '+(ok===null?'wait':ok?'ok':'bad');el.querySelector('i').textContent=ok===null?'…':ok?'✓':'✗';el.querySelector('small').textContent=txt?'· '+txt:''}
+
+/* ---------- mã hóa: khóa suy ra từ mã ghép nối, không gửi lên Firebase ---------- */
+const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const genSecret=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>ALPH[x%ALPH.length]).join('');
+const group=s=>s.match(/.{4}/g).join('-');
+const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const TE=new TextEncoder(),TD=new TextDecoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function derive(sec){
+  const room=hex(await crypto.subtle.digest('SHA-256',TE.encode('room:'+sec))).slice(0,24);
+  const raw=await crypto.subtle.digest('SHA-256',TE.encode('key:'+sec));
+  return {room,key:await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])};
+}
+async function seal(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,TE.encode(JSON.stringify(obj))));
+  const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);
+  return btoa(String.fromCharCode(...out));
+}
+async function unseal(c){
+  const b=Uint8Array.from(atob(c),x=>x.charCodeAt(0));
+  return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))));
+}
+
+/* ---------- Firebase ---------- */
+async function initFB(){
+  if(window.__FB_MOCK)return window.__FB_MOCK;
+  if(!configured)throw new Error('config');
+  const base='https://www.gstatic.com/firebasejs/10.14.1/';
+  const [a,m]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-database.js')]);
+  const db=m.getDatabase(a.initializeApp(FIREBASE_CONFIG));
+  return {db,ref:m.ref,push:m.push,set:m.set,remove:m.remove,onChildAdded:m.onChildAdded,onValue:m.onValue,onDisconnect:m.onDisconnect};
+}
+const R=p=>FB.ref(FB.db,p);
+function setConn(on){for(const id of ['cFb','cFb2']){const e=$(id);if(e){e.textContent='Firebase: '+(on?'đã kết nối':'mất kết nối');e.className='chip '+(on?'on':'off')}}}
+async function connectFB(){
+  d('sdk',null);
+  try{FB=await initFB();d('sdk',true)}
+  catch(e){d('sdk',false,e.message==='config'?'chưa dán cấu hình':'không tải được (mạng có thể chặn gstatic.com)');throw e}
+  d('conn',null,'đang chờ…');
+  const t0=performance.now();
+  await new Promise((res,rej)=>{
+    let done=false;const to=setTimeout(()=>{if(!done)rej(new Error('timeout'))},12000);
+    FB.onValue(R('.info/connected'),s=>{const v=!!s.val();setConn(v);if(v&&!done){done=true;clearTimeout(to);d('conn',true,Math.round(performance.now()-t0)+' ms');res()}});
+  }).catch(e=>{d('conn',false,'quá 12 giây (có thể mạng chặn WebSocket)');throw e});
+}
+async function joinRoom(me,other,logBox,onMsg,onPeer){
+  const meRef=R(`rooms/${ROOM}/${me}`);
+  const t=performance.now();
+  try{
+    await FB.set(meRef,{ts:Date.now()});
+    d('wr',true,Math.round(performance.now()-t)+' ms');
+  }catch(e){d('wr',false,/permission/i.test(e.message)?'bị từ chối: kiểm tra Rules':e.message);throw e}
+  FB.onDisconnect(me==='pc'?R(`rooms/${ROOM}`):meRef).remove();
+  FB.onValue(R(`rooms/${ROOM}/${other}`),s=>{const on=s.exists();d('peer',on?true:null,on?'đã vào':'đang chờ…');onPeer(on)});
+  const dir=me==='pc'?'up':'down';
+  FB.onChildAdded(R(`rooms/${ROOM}/${dir}`),async snap=>{
+    const v=snap.val();FB.remove(snap.ref).catch(()=>{});
+    try{onMsg(await unseal(v.c))}catch{log(logBox,'Không giải mã được một tin (sai mã ghép nối?)','bad')}
+  });
+}
+async function send(dir,m){
+  m.id=m.id||Math.random().toString(36).slice(2,9);
+  await FB.push(R(`rooms/${ROOM}/${dir}`),{c:await seal(m),ts:Date.now()});
+  return m.id;
+}
+
+/* ---------- âm hiệu ---------- */
+let ac;
+const TONES={ok:[[660,.1],[880,.16]],dup:[[500,.08],[0,.05],[500,.08],[0,.05],[500,.08]],nf:[[220,.35]],multi:[[880,.1],[0,.06],[880,.1]]};
+const VIB={ok:[60],dup:[120,60,120],nf:[350],multi:[80,60,80]};
+function beep(kind){
+  try{if(navigator.vibrate)navigator.vibrate(VIB[kind]||[50])}catch{}
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+  let t=ac.currentTime+.03;
+  for(const [f,dur] of TONES[kind]||[]){
+    if(f){const o=ac.createOscillator(),g=ac.createGain();o.type=f<400?'square':'sine';o.frequency.value=f;g.gain.value=f<400?.25:.6;o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur)}
+    t+=dur;
+  }
+}
+
+/* ================= MÁY TÍNH ================= */
+const marks=new Set();
+function rowsOf(){return $('src').value.split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({t,n:norm(t),w:norm(t).split(' ')}))}
+function renderList(){const r=rowsOf();$('plist').innerHTML=r.map((x,i)=>`<div class="${marks.has(i)?'g':''}"></div>`).join('');[...$('plist').children].forEach((e,i)=>e.textContent=r[i].t)}
+const has=(C,Sw)=>{for(let i=0;i+Sw.length<=C.length;i++){let ok=true;for(let j=0;j<Sw.length;j++)if(C[i+j]!==Sw[j]){ok=false;break}if(ok)return true}return false};
+function lookup(text){
+  const rows=rowsOf(),q=norm(text);
+  if(!q)return {status:'nf'};
+  let c=rows.map((x,i)=>i).filter(i=>rows[i].n===q);
+  if(!c.length){const w=q.split(' ');c=rows.map((x,i)=>i).filter(i=>has(rows[i].w,w))}
+  if(!c.length)return {status:'nf'};
+  if(c.length>1)return {status:'multi',name:c.map(i=>rows[i].t).join(' | ')};
+  const i=c[0];
+  if(marks.has(i))return {status:'dup',name:rows[i].t};
+  marks.add(i);renderList();
+  return {status:'ok',name:rows[i].t};
+}
+const LBL={ok:'ĐÃ ĐÁNH DẤU',dup:'TRÙNG',nf:'KHÔNG CÓ',multi:'NHIỀU DÒNG'};
+async function onUp(m){
+  if(m.k==='ping'){await send('down',{k:'pong',id:m.id});return}
+  if(m.k==='say'){
+    log('logpc',`📱 nghe được: “${m.text}”`,'in');
+    const r=lookup(m.text);
+    log('logpc',`→ ${LBL[r.status]}${r.name?': '+r.name:''}`,r.status==='ok'?'ok':'out');
+    await send('down',{k:'res',id:m.id,status:r.status,name:r.name||''});
+  }
+}
+async function startPC(){
+  role='pc';$('home').hidden=true;$('pc').hidden=false;diagInit(['sdk','conn','wr','cry','qr','peer']);
+  renderList();$('src').addEventListener('input',()=>{marks.clear();renderList()});
+  document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{send('down',{k:'cmd',status:b.dataset.cmd}).then(()=>log('logpc','→ đã gửi âm '+LBL[b.dataset.cmd],'out'))});
+  try{
+    S=genSecret();const k=await derive(S);ROOM=k.room;KEY=k.key;
+    await seal({k:'self-test'}).then(unseal).then(()=>d('cry',true,'AES-GCM OK'));
+  }catch(e){d('cry',false,'trình duyệt không hỗ trợ (cần HTTPS)');return}
+  $('code').textContent=group(S);
+  const link=location.origin+location.pathname+'#s='+S;
+  try{const q=qrcode(0,'M');q.addData(link);q.make();$('qr').innerHTML=q.createImgTag(6,8);d('qr',true)}
+  catch{$('qr').innerHTML='<small>Không tạo được QR: dùng mã bên dưới.</small>';d('qr',false,'không tải được thư viện QR (dùng liên kết hoặc mã nhập tay)')}
+  $('copylink').onclick=()=>navigator.clipboard?.writeText(link).then(()=>log('logpc','Đã chép liên kết'),()=>log('logpc','Không chép được','bad'));
+  $('endpc').onclick=async()=>{try{await FB.remove(R(`rooms/${ROOM}`))}catch{}location.href=location.pathname};
+  try{
+    await connectFB();
+    await joinRoom('pc','phone','logpc',m=>onUp(m).catch(e=>log('logpc','Lỗi: '+e.message,'bad')),on=>{
+      $('cPhone').textContent='Điện thoại: '+(on?'đã vào':'chưa vào');$('cPhone').className='chip '+(on?'on':'');if(on||peerSeen)log('logpc',on?'📱 Điện thoại đã kết nối':'Điện thoại đã rời',on?'ok':'bad');peerSeen=on});
+    log('logpc','Sẵn sàng. Quét QR bằng điện thoại.','ok');
+  }catch(e){log('logpc','Lỗi: '+e.message,'bad')}
+}
+
+/* ================= ĐIỆN THOẠI ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const pend=new Map();
+let listening=false,rec,buf='',prefix='',timer,t0s=0,wl;
+function showRes(m,rtt){
+  const txt={ok:'✅ Đã đánh dấu',dup:'🔁 Trùng (đã có)',nf:'❌ Không có trong danh sách',multi:'🔀 Nhiều dòng trùng'}[m.status];
+  $('res').className=m.status;$('res').textContent=txt+(m.name?': '+m.name:'')+(rtt!=null?`  ·  ${Math.round(rtt)} ms`:'');
+}
+function onDown(m){
+  if(m.k==='pong'){const p=pend.get(m.id);if(p){pend.delete(m.id);p.resolve&&p.resolve(performance.now()-p.t)}}
+  else if(m.k==='res'){const p=pend.get(m.id);pend.delete(m.id);const rtt=p?performance.now()-p.t:null;showRes(m,rtt);beep(m.status);log('logph',`← ${LBL[m.status]}${m.name?': '+m.name:''}${rtt!=null?` (${Math.round(rtt)} ms)`:''}`,'in')}
+  else if(m.k==='cmd'){beep(m.status);log('logph','← máy tính gửi âm '+LBL[m.status],'in')}
+}
+async function sendSay(text){
+  if(!text.trim())return;
+  const id=Math.random().toString(36).slice(2,9);pend.set(id,{t:performance.now()});
+  log('logph',`→ gửi: “${text}”`,'out');
+  try{await send('up',{k:'say',id,text})}catch(e){log('logph','Gửi lỗi: '+e.message,'bad')}
+}
+function abortRec(){if(rec){rec.onresult=rec.onend=rec.onerror=null;try{rec.abort()}catch{}rec=null}}
+function startRec(){
+  if(!listening)return;abortRec();
+  const r=rec=new SR();r.lang='vi-VN';r.interimResults=true;r.continuous=!MOBILE;
+  r.onresult=e=>{
+    let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';
+    buf=(prefix+' '+t).trim();$('heard').textContent=buf;
+    clearTimeout(timer);if(buf)timer=setTimeout(commit,Math.max(.5,+$('N').value||2)*1000);
+  };
+  r.onend=()=>{prefix=buf;rec=null;const quick=Date.now()-t0s<600;if(listening)setTimeout(startRec,quick?900:200)};
+  r.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopListen();alert('Chưa cho phép dùng micro.')}
+    else if(e.error==='network')log('logph','Nhận dạng giọng nói báo mất mạng','bad');
+  };
+  t0s=Date.now();try{r.start()}catch{}
+}
+function commit(){const t=buf;buf=prefix='';abortRec();sendSay(t);if(listening)setTimeout(startRec,MOBILE?500:350)}
+async function lock(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null}}}catch{}}
+function stopListen(){listening=false;clearTimeout(timer);abortRec();buf=prefix='';$('mic').textContent='🎤 Bắt đầu nghe';if(wl){wl.release().catch(()=>{});wl=null}}
+async function pingOnce(){
+  const id=Math.random().toString(36).slice(2,9);
+  return new Promise(async res=>{
+    const to=setTimeout(()=>{pend.delete(id);res(null)},6000);
+    pend.set(id,{t:performance.now(),resolve:v=>{clearTimeout(to);res(v)}});
+    try{await send('up',{k:'ping',id})}catch{clearTimeout(to);res(null)}
+  });
+}
+async function startPhone(sec){
+  role='ph';const code=cleanCode(sec);
+  if(code.length!==16){$('joinErr').textContent='Mã phải có đúng 16 ký tự.';return false}
+  $('home').hidden=true;$('ph').hidden=false;diagInit(['sdk','conn','wr','cry','mic','peer']);
+  try{S=code;const k=await derive(S);ROOM=k.room;KEY=k.key;await seal({k:'self-test'}).then(unseal);d('cry',true,'AES-GCM OK')}
+  catch{d('cry',false,'trình duyệt không hỗ trợ (cần HTTPS)');return true}
+  d('mic',!!SR,SR?'có hỗ trợ':'trình duyệt không hỗ trợ: dùng Chrome trên Android');
+  $('mic').onclick=()=>{
+    if(listening){stopListen();return}
+    if(!SR){alert('Trình duyệt không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome.');return}
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    listening=true;$('mic').textContent='⏹ Dừng nghe';lock();startRec();
+  };
+  $('beeptest').onclick=()=>{for(const [i,k] of ['ok','dup','nf','multi'].entries())setTimeout(()=>beep(k),i*700)};
+  $('ping').onclick=async()=>{
+    $('ping').disabled=true;const v=[];$('pingout').textContent='Đang đo…';
+    for(let i=0;i<10;i++){const r=await pingOnce();if(r!=null)v.push(r);$('pingout').textContent=`Đo ${i+1}/10…`;await sleep(150)}
+    $('ping').disabled=false;
+    if(!v.length){$('pingout').textContent='Không nhận được phản hồi: máy tính có đang mở trang không?';return}
+    const avg=v.reduce((a,b)=>a+b,0)/v.length;
+    $('pingout').textContent=`Khứ hồi (điện thoại → máy tính → điện thoại): nhanh nhất ${Math.round(Math.min(...v))} ms · trung bình ${Math.round(avg)} ms · chậm nhất ${Math.round(Math.max(...v))} ms · mất ${10-v.length}/10. Một chiều ≈ ${Math.round(avg/2)} ms.`;
+    log('logph',$('pingout').textContent,'ok');
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&listening){lock();if(!rec)startRec()}});
+  try{
+    await connectFB();
+    await joinRoom('phone','pc','logph',onDown,on=>{$('cPc').textContent='Máy tính: '+(on?'đã kết nối':'chưa thấy');$('cPc').className='chip '+(on?'on':'off');if(on||peerSeen)log('logph',on?'💻 Máy tính đã kết nối':'Máy tính đã rời',on?'ok':'bad');peerSeen=on});
+  }catch(e){log('logph','Lỗi: '+e.message,'bad')}
+  return true;
+}
+
+/* ================= KHỞI ĐỘNG ================= */
+function boot(){
+  if(!configured&&!window.__FB_MOCK){$('rules').textContent=RULES;$('setup').hidden=false;
+    $('copyrules').onclick=()=>navigator.clipboard?.writeText(RULES)}
+  const m=/[#&]s=([A-Za-z0-9-]+)/.exec(location.hash);
+  if(m){startPhone(m[1]);return}
+  $('home').hidden=false;
+  $('bpc').onclick=startPC;
+  $('bph').onclick=()=>{$('phin').hidden=false;$('codeIn').focus()};
+  $('bjoin').onclick=()=>startPhone($('codeIn').value);
+  $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')startPhone($('codeIn').value)});
+}
+window.__testHooks={startPC,startPhone,lookup,sendSay};
+boot();
+})();
+</script>
+</body>
+</html>
