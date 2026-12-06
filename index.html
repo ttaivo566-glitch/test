@@ -115,6 +115,72 @@ summary::-webkit-details-marker{display:none}summary::before{content:'⚙️'}
 .mc.sel{border-color:var(--multi);background:var(--bluebg)}.mc .ar{width:20px;color:var(--multi);font-weight:700}
 .mc .no{font-size:12px;color:var(--mute);min-width:56px}.mc .nm{display:flex;flex-direction:column;min-width:0}
 .warn{color:var(--nf);font-weight:600}
+
+/* ===== v3: giao diện chuyên nghiệp ===== */
+:root{--mk:#92d050;--mkink:#16302b;--r:16px;--acc3:#14b8a6}
+body{background:radial-gradient(900px 320px at 50% -120px,#5eead433,transparent),var(--bg);font-feature-settings:"tnum"}
+header{background:radial-gradient(900px 220px at 0 -40%,#2dd4bf55,transparent),linear-gradient(135deg,#0f766e,#0a4540)}
+button:not(.alt):not(.ghost):not(.tile):not(.tab):not(.sw-color){box-shadow:0 1px 0 #ffffff2e inset,0 3px 10px #0f766e30}
+#hbar button,#sbar button,#go,#hpick,#hskip,#smark{box-shadow:none}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 4px #0d948830;outline:0}
+select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2393aaa4' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:12px}
+.row.ok{background:var(--mk);color:var(--mkink)}
+.row.hcur.ok,.row.cur.ok{background:var(--mk)}
+.row.ok::after{content:'✓';margin-left:auto;font-weight:800;padding-left:10px}
+.row:hover{background:var(--soft)}.row.ok:hover{filter:brightness(.96)}
+.tile{position:relative;overflow:hidden}
+.tile .ico{background:linear-gradient(135deg,#ccfbf1,#99f6e4);box-shadow:0 2px 8px #14b8a633}
+.tile::after{content:'→';position:absolute;right:18px;top:20px;font-size:20px;color:var(--mute);transition:transform .15s,color .15s}
+.tile:hover::after{transform:translateX(4px);color:var(--acc)}
+.big button.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.ver{font-size:12px;color:var(--mute);margin:14px 0 0;text-align:center}
+/* cài đặt */
+#setup{padding:0;overflow:hidden;border-radius:18px}
+#setup>summary{padding:14px 16px;gap:10px;min-height:54px}#setup>summary::before{content:none}
+#setup>summary::after{content:'›';margin-left:6px;font-size:22px;color:var(--mute);transform:rotate(90deg);transition:transform .2s}
+#setup[open]>summary::after{transform:rotate(-90deg)}
+#setup>summary .stt{font-weight:700}
+.sumline{margin-left:auto;font-size:13px;color:var(--mute);font-weight:500;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbody{padding:0 16px 16px;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin:14px 0;overflow:auto}
+.tab{flex:1 1 auto;white-space:nowrap;background:transparent;color:var(--mute);min-height:38px;padding:6px 12px;border-radius:10px;font-size:14px}
+.tab:hover{background:transparent;color:var(--ink)}.tab.on{background:var(--card);color:var(--acc2);box-shadow:var(--shadow)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.fld>b{font-size:14px;color:var(--ink)}.fld>small{font-size:12.5px;line-height:1.4}
+.filebox{position:relative;display:flex;align-items:center;gap:12px;padding:16px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;background:var(--soft);transition:border-color .15s,background .15s;margin-bottom:16px;color:var(--ink);font-size:15px}
+.filebox:hover,.filebox.drag{border-color:var(--acc);background:var(--card)}.filebox.has{border-style:solid;border-color:var(--acc)}
+.filebox .fi{font-size:26px}.filebox b{display:block;overflow-wrap:anywhere}.filebox small{display:block}
+#file{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:46px;flex:none;padding:0;font-size:22px}
+.stepper input{text-align:center;font-weight:700;font-size:18px;min-width:0}.stepper .unit{color:var(--mute);font-size:14px}
+.seg{display:flex;background:var(--soft);padding:4px;border-radius:14px;gap:4px}
+.seg button{flex:1;min-height:42px;padding:6px 8px;background:transparent;color:var(--mute);font-size:14px;box-shadow:none}
+.seg button:hover{background:transparent;color:var(--ink)}.seg button.on{background:var(--card);color:var(--acc2);box-shadow:var(--shadow)}
+.sw{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;font-size:15px;color:var(--ink);border-top:1px solid var(--line)}
+.sw small{display:block;font-size:12.5px}
+.sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;min-height:30px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;border:0;padding:0;flex:none}
+.sw input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0004}
+.sw input:checked{background:var(--acc)}.sw input:checked::after{transform:translateX(20px)}
+.vol{display:flex;align-items:center;gap:12px}.vol input{flex:1}.vol output{min-width:44px;text-align:right;font-weight:700}
+.srow{display:flex;align-items:flex-end;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.srow label{flex:1}.srow .dot{width:12px;height:12px;border-radius:50%;margin-bottom:17px;flex:none}
+.srow button{min-height:44px}
+.swatches{display:flex;flex-wrap:wrap;gap:12px}
+.sw-color{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);transition:transform .1s}
+.sw-color:hover{transform:scale(1.08)}.sw-color.on{box-shadow:0 0 0 3px var(--acc)}
+input[type=color]{padding:3px;height:46px;width:90px;border-radius:12px;cursor:pointer}
+.prev{display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;background:var(--mk);color:var(--mkink);font-weight:600;margin-top:14px}
+/* cửa sổ nổi */
+#modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#06141270;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:16px}
+.mbox{width:min(420px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 24px 70px #0008;animation:pop .18s ease-out;text-align:center}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.mbox .ic{width:60px;height:60px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:30px;margin:0 auto 12px}
+.mbox h3{margin:0 0 6px;font-size:18px}.mbox p{margin:0 0 18px;color:var(--mute);overflow-wrap:anywhere;white-space:pre-line}
+.mbox .macts{display:flex;gap:10px}.mbox .macts button{flex:1}
+.mbox button.danger{background:var(--nf)}
+@media(max-width:560px){#modal{place-items:end center;padding:0}.mbox{border-radius:24px 24px 0 0;width:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -130,6 +196,7 @@ summary::-webkit-details-marker{display:none}summary::before{content:'⚙️'}
     <div class="brow"><input id="codeIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bjoin">Vào</button></div>
     <p id="joinErr" class="warn"></p>
   </div>
+  <p class="ver">Bản 06/12 · giao diện mới</p>
   <p id="cfgwarn" class="warn" hidden>Chưa dán cấu hình Firebase vào đầu file (chỉ cần cho chế độ điện thoại làm mic).</p>
 </section>
 
@@ -147,7 +214,7 @@ summary::-webkit-details-marker{display:none}summary::before{content:'⚙️'}
     <span id="scnt"></span>
     <button class="alt" id="sprev" aria-label="Kết quả trước">◀</button>
     <button class="alt" id="snext" aria-label="Kết quả sau">▶</button>
-    <button id="smark">Tô xanh</button>
+    <button id="smark">Tô màu</button>
     <button class="alt" id="sclr" aria-label="Xóa tìm kiếm">✕</button>
   </div>
   <div id="hbar" hidden>
@@ -162,28 +229,54 @@ summary::-webkit-details-marker{display:none}summary::before{content:'⚙️'}
 
 <main id="recvMain" hidden>
 <details id="setup" open>
-  <summary>Cài đặt &amp; file Excel <small style="font-weight:400">· bản 05/12</small></summary>
-  <div class="grid">
-    <label>File Excel (.xlsx)<input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
-    <label>Sheet<select id="sheet"></select></label>
-    <label>Dòng tiêu đề<input type="number" id="hdr" min="1" value="1" inputmode="numeric"></label>
-    <label>Cột dò tên<select id="col"></select></label>
-    <label>Cột phụ 1 (hiện khi trùng tên, vd: ngày sinh)<select id="xcol"></select></label>
-    <label>Cột phụ 2 (hiện khi trùng tên, vd: địa chỉ)<select id="xcol2"></select></label>
-    <label>Ngắt N giây thì chốt 1 tên<input type="number" id="N" min="0.5" max="10" step="0.5" value="2" inputmode="decimal"></label>
-    <label>Kiểu khớp tên
-      <select id="mode"><option value="phrase">Một phần – cụm đọc liền nhau (Minh Anh ⊂ Lê Minh Anh)</option><option value="all">Một phần – đủ các từ, thứ tự bất kỳ (Lê Anh ⊂ Lê Minh Anh)</option><option value="exact">Chỉ khớp toàn bộ ô</option></select></label>
-    <label class="chk"><input type="checkbox" id="swhole">Ô tìm kiếm: chỉ khớp trọn từ</label>
-    <label>Cho phép sai khác (ký tự)
-      <select id="tol"><option value="0">0 – khớp chính xác</option><option value="1">1 – gần đúng</option><option value="2">2 – rộng</option></select></label>
-    <label>Âm lượng<input type="range" id="vol" min="10" max="100" value="80"></label>
-    <label class="chk"><input type="checkbox" id="vib" checked>Rung khi có kết quả (Android)</label>
-  </div>
-  <div class="grid">
-    <div class="snd"><label>Âm: đã đánh dấu<select id="s_ok"></select></label><button class="alt" data-t="ok">Thử</button></div>
-    <div class="snd"><label>Âm: đã có (trùng)<select id="s_dup"></select></label><button class="alt" data-t="dup">Thử</button></div>
-    <div class="snd"><label>Âm: không có<select id="s_nf"></select></label><button class="alt" data-t="nf">Thử</button></div>
-    <div class="snd"><label>Âm: nhiều dòng trùng tên<select id="s_multi"></select></label><button class="alt" data-t="multi">Thử</button></div>
+  <summary><span class="stt">⚙️ Cài đặt</span><span class="sumline" id="sumline">Chưa chọn file Excel</span></summary>
+  <div class="sbody">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="t1">📄 Dữ liệu</button><button class="tab" data-tab="t2">🎯 Nhận dạng</button>
+      <button class="tab" data-tab="t3">🔊 Âm thanh</button><button class="tab" data-tab="t4">🎨 Màu</button>
+    </div>
+    <div class="pane" id="t1">
+      <label class="filebox" id="fbox" for="file"><span class="fi">📄</span><span><b id="fname">Chọn hoặc kéo thả file Excel (.xlsx)</b><small>Dữ liệu chỉ được đọc trên thiết bị này</small></span></label>
+      <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <div class="fgrid">
+        <div class="fld"><b>Sheet</b><select id="sheet"></select></div>
+        <div class="fld"><b>Dòng tiêu đề</b><input type="number" id="hdr" min="1" value="1" inputmode="numeric"></div>
+        <div class="fld"><b>Cột dò tên</b><select id="col"></select></div>
+        <div class="fld"><b>Cột phụ 1</b><select id="xcol"></select><small>Hiện khi trùng tên, ví dụ ngày sinh</small></div>
+        <div class="fld"><b>Cột phụ 2</b><select id="xcol2"></select><small>Hiện khi trùng tên, ví dụ địa chỉ</small></div>
+      </div>
+    </div>
+    <div class="pane" id="t2" hidden>
+      <div class="fld"><b>Ngắt bao lâu thì chốt 1 tên</b>
+        <div class="stepper"><button class="alt" data-step="-0.5" data-for="N" aria-label="Giảm">−</button><input id="N" type="number" min="0.5" max="10" step="0.5" value="1" inputmode="decimal"><button class="alt" data-step="0.5" data-for="N" aria-label="Tăng">＋</button><span class="unit">giây</span></div>
+        <small>Nghỉ đủ số giây này sau khi đọc xong tên, máy mới bắt đầu dò.</small></div>
+      <div class="fld"><b>Kiểu khớp tên</b>
+        <div class="seg" data-for="mode"><button data-v="phrase">Cụm liền nhau</button><button data-v="all">Đủ các từ</button><button data-v="exact">Toàn bộ ô</button></div>
+        <small>“Cụm liền nhau”: Minh Anh khớp Lê Minh Anh. “Đủ các từ”: Lê Anh cũng khớp, thứ tự bất kỳ.</small>
+        <select id="mode" hidden><option value="phrase">phrase</option><option value="all">all</option><option value="exact">exact</option></select></div>
+      <div class="fld"><b>Độ sai khác cho phép (phát âm gần giống)</b>
+        <div class="seg" data-for="tol"><button data-v="0">Chính xác</button><button data-v="1">Gần đúng</button><button data-v="2">Rộng</button></div>
+        <small>Rộng cho phép lệch tối đa 2 ký tự, hữu ích khi máy nghe sai dấu hoặc sai một vài chữ.</small>
+        <select id="tol" hidden><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option></select></div>
+      <label class="sw"><span>Ô tìm kiếm chỉ khớp trọn từ<small>Tắt: khớp ở bất kỳ vị trí nào, như Find trong Word</small></span><input type="checkbox" id="swhole"></label>
+    </div>
+    <div class="pane" id="t3" hidden>
+      <div class="fld"><b>Âm lượng</b><div class="vol"><input type="range" id="vol" min="10" max="100" value="80"><output id="volv">80%</output></div></div>
+      <label class="sw"><span>Rung khi có kết quả<small>Chỉ có tác dụng trên điện thoại Android</small></span><input type="checkbox" id="vib" checked></label>
+      <div class="srow"><i class="dot" style="background:#16a34a"></i><label class="fld" style="margin:0"><b>Đã đánh dấu</b><select id="s_ok"></select></label><button class="alt" data-t="ok">▶ Thử</button></div>
+      <div class="srow"><i class="dot" style="background:#d97706"></i><label class="fld" style="margin:0"><b>Đã có (trùng)</b><select id="s_dup"></select></label><button class="alt" data-t="dup">▶ Thử</button></div>
+      <div class="srow"><i class="dot" style="background:#dc2626"></i><label class="fld" style="margin:0"><b>Không có</b><select id="s_nf"></select></label><button class="alt" data-t="nf">▶ Thử</button></div>
+      <div class="srow"><i class="dot" style="background:#2563eb"></i><label class="fld" style="margin:0"><b>Nhiều dòng trùng tên</b><select id="s_multi"></select></label><button class="alt" data-t="multi">▶ Thử</button></div>
+    </div>
+    <div class="pane" id="t4" hidden>
+      <div class="fld"><b>Màu tô khi đánh dấu</b>
+        <div class="swatches" id="swatches"></div>
+        <small>Màu này dùng cho danh sách trên màn hình và cho các ô trong file Excel khi tải về.</small></div>
+      <div class="fld"><b>Màu tùy chọn</b><input type="color" id="mcolor" value="#92d050"></div>
+      <div class="prev"><span>✓</span><span>Ví dụ một dòng đã đánh dấu</span></div>
+      <div style="margin-top:12px"><button class="alt" id="mkreset">Về màu mặc định</button></div>
+    </div>
+    <p class="ver">Bản 06/12 · giao diện mới</p>
   </div>
 </details>
 
@@ -212,7 +305,7 @@ summary::-webkit-details-marker{display:none}summary::before{content:'⚙️'}
 <div id="work" hidden>
 <div class="tools">
   <button class="alt" id="undo">Hoàn tác tên cuối</button>
-  <button class="alt" id="exp">Tải Excel đã tô xanh</button>
+  <button class="alt" id="exp">Tải Excel đã tô màu</button>
   <button class="alt" id="clr">Xóa đánh dấu</button>
 </div>
 <div id="list"></div>
@@ -220,19 +313,25 @@ summary::-webkit-details-marker{display:none}summary::before{content:'⚙️'}
 </main>
 
 
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox"><div class="ic" id="mIcon">ℹ️</div><h3 id="mTitle"></h3><p id="mMsg"></p>
+    <div class="macts"><button class="alt" id="mCancel">Hủy</button><button id="mOk">Đã hiểu</button></div></div>
+</div>
+
 <section id="mic" hidden>
   <div class="card">
     <div class="brow"><b>🎤 Thiết bị làm mic</b><span class="chip fbchip">Firebase: …</span><span class="chip" id="cRecv">Máy nhận: chưa thấy</span></div>
   </div>
   <div class="card">
-    <div class="brow"><button id="mbtn">🎤 Bắt đầu nghe</button><label style="flex:0 0 120px">Ngắt N giây<input id="mN" type="number" min="0.5" max="10" step="0.5" value="2" inputmode="decimal"></label></div>
+    <div class="brow"><button id="mbtn">🎤 Bắt đầu nghe</button></div>
+    <div class="fld" style="margin:12px 0 0"><b>Ngắt bao lâu thì chốt 1 tên</b><div class="stepper"><button class="alt" data-step="-0.5" data-for="mN" aria-label="Giảm">−</button><input id="mN" type="number" min="0.5" max="10" step="0.5" value="1" inputmode="decimal"><button class="alt" data-step="0.5" data-for="mN" aria-label="Tăng">＋</button><span class="unit">giây</span></div></div>
     <div id="mheard"></div>
     <div id="mres">Chưa có kết quả</div>
     <div id="mdup" hidden>
       <div id="mcands"></div>
       <div class="brow"><button class="alt" id="mprev" aria-label="Dòng trước">◀</button><button class="alt" id="mnext" aria-label="Dòng sau">▶</button><button id="mpick">Đánh dấu dòng này</button><button class="alt" id="mskip">Bỏ qua</button></div>
     </div>
-    <div class="brow" style="margin-top:10px"><label class="chk"><input type="checkbox" id="mvib" checked>Rung</label><label class="chk"><input type="checkbox" id="msnd">Âm thanh trên điện thoại</label></div>
+    <div style="margin-top:10px"><label class="sw"><span>Rung khi có kết quả</span><input type="checkbox" id="mvib" checked></label><label class="sw"><span>Phát âm thanh trên điện thoại<small>Âm chính phát ở máy nhận</small></span><input type="checkbox" id="msnd"></label></div>
     <div class="brow" style="margin-top:8px"><button class="alt" id="mping">Đo độ trễ (10 lần)</button></div>
     <p id="mpingout" class="mute" style="margin-bottom:0"></p>
   </div>
@@ -303,7 +402,7 @@ function loadMarks(){try{return new Set(JSON.parse(localStorage.getItem(key())||
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   wb=new ExcelJS.Workbook();
-  try{await wb.xlsx.load(await f.arrayBuffer())}catch{alert('Không đọc được file. Hãy dùng định dạng .xlsx');return}
+  try{await wb.xlsx.load(await f.arrayBuffer())}catch{dlgAlert('Không đọc được file. Hãy dùng định dạng .xlsx');return}
   fileName=f.name.replace(/\.xlsx$/i,'');
   $('sheet').innerHTML='';
   wb.worksheets.forEach((s,i)=>$('sheet').add(new Option(s.name,i)));
@@ -331,7 +430,7 @@ function build(){
     if(t)rows.push({r,t,n:norm(t),w:norm(t).split(' '),x:xc?row.getCell(xc).text.trim():'',x2:xc2?row.getCell(xc2).text.trim():'',m:marks.has(r)});
   }
   $('list').innerHTML=rows.map((x,i)=>`<div class="row${x.m?' ok':''}" data-i="${i}"><i class="arr">➜</i><span class="no">${x.r}</span><div class="nm"><b>${esc(x.t)}</b>${info(x)?`<small>${esc(info(x))}</small>`:''}</div></div>`).join('');
-  count();runSearch();
+  count();runSearch();sumUpdate();
 }
 const rowEl=i=>$('list').children[i];
 function upd(i){rowEl(i).classList.toggle('ok',rows[i].m);count()}
@@ -353,8 +452,8 @@ $('list').onclick=e=>{
   toggle(i);
 };
 $('undo').onclick=()=>{const i=undo.pop();if(i!==undefined){rows[i].m=false;upd(i);saveMarks();focusRow(i);$('msg').textContent='Đã hoàn tác: '+rows[i].t}};
-$('clr').onclick=()=>{
-  if(!rows.length||!confirm('Xóa toàn bộ đánh dấu của cột này?'))return;
+$('clr').onclick=async()=>{
+  if(!rows.length||!(await dlgConfirm('Xóa toàn bộ đánh dấu của cột này? Thao tác này không hoàn tác được.',{title:'Xóa đánh dấu',ok:'Xóa',danger:true,icon:'🗑️'})))return;
   rows.forEach((x,i)=>{x.m=false;rowEl(i).classList.remove('ok')});undo=[];count();saveMarks();
 };
 $('exp').onclick=async()=>{
@@ -367,7 +466,7 @@ $('exp').onclick=async()=>{
     if(!x.m)return;
     const cell=ws.getRow(x.r).getCell(c);
     const st=JSON.parse(JSON.stringify(cell.style||{}));
-    st.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF92D050'},bgColor:{indexed:64}};
+    st.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+markHex().slice(1).toUpperCase()},bgColor:{indexed:64}};
     cell.style=st;n++;
   });
   const out=await wb.xlsx.writeBuffer();
@@ -375,7 +474,7 @@ $('exp').onclick=async()=>{
   a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   a.download=fileName+'_da-do.xlsx';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  $('msg').textContent=`Đã xuất file: tô xanh đúng ${n} ô (bằng số đã dò).`;
+  $('msg').textContent=`Đã xuất file: tô màu đúng ${n} ô (bằng số đã dò).`;
 };
 
 /* ---------- so khớp ---------- */
@@ -476,6 +575,7 @@ function pick(){
 $('hprev').onclick=()=>step(-1);$('hnext').onclick=()=>step(1);
 $('hpick').onclick=pick;$('hskip').onclick=resume;
 addEventListener('keydown',e=>{
+  if(!$('modal').hidden)return;
   if(e.target===$('q'))return;   /* đang gõ ở ô tìm kiếm */
   if(!paused)return;
   if(chooser&&chooser.pick){
@@ -510,7 +610,7 @@ function sShow(){
   const i=sr[sk];
   rowEl(i).classList.add('hcur');focusRow(i);
   $('scnt').textContent=`${sk+1} / ${sr.length} kết quả`;
-  $('smark').textContent=rows[i].m?'Bỏ tô':'Tô xanh';
+  $('smark').textContent=rows[i].m?'Bỏ tô':'Tô màu';
 }
 function sStep(d){if(!sr.length)return;sk=(sk+d+sr.length)%sr.length;sShow()}
 Q.addEventListener('input',runSearch);
@@ -526,7 +626,7 @@ $('smark').onclick=()=>{
   const i=sr[sk];toggle(i);
   if(rows[i].m)play('ok');
   $('msg').textContent=(rows[i].m?'Đã đánh dấu: ':'Đã bỏ đánh dấu: ')+rows[i].t+` (Excel dòng ${rows[i].r})`;
-  $('smark').textContent=rows[i].m?'Bỏ tô':'Tô xanh';
+  $('smark').textContent=rows[i].m?'Bỏ tô':'Tô màu';
 };
 $('sclr').onclick=()=>{Q.value='';runSearch();Q.focus()};
 
@@ -550,8 +650,8 @@ function startRec(){
     if(running&&!paused)setTimeout(startRec,quick?900:200);
   };
   r.onerror=e=>{
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){stop();alert('Trình duyệt chưa cho phép dùng micro. Hãy cấp quyền micro cho trang này.')}
-    else if(e.error==='audio-capture'){stop();alert('Không tìm thấy micro.')}
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){stop();dlgAlert('Trình duyệt chưa cho phép dùng micro. Hãy cấp quyền micro cho trang này.')}
+    else if(e.error==='audio-capture'){stop();dlgAlert('Không tìm thấy micro.')}
     else if(e.error==='network')$('msg').textContent='Mất mạng – nhận dạng giọng nói cần Internet.';
   };
   t0=Date.now();
@@ -571,8 +671,8 @@ function stop(){
 }
 $('go').onclick=()=>{
   if(running){stop();return}
-  if(!SR){alert('Trình duyệt không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome (Android/máy tính) hoặc Edge.');return}
-  if(!rows.length){alert('Hãy chọn file Excel và cột dò tên trước.');return}
+  if(!SR){dlgAlert('Trình duyệt không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome (Android/máy tính) hoặc Edge.');return}
+  if(!rows.length){dlgAlert('Hãy chọn file Excel và cột dò tên trước.');return}
   audio();running=true;$('go').textContent='Dừng nghe';$('heard').textContent='';
   $('setup').open=false;lock();startRec();
 };
@@ -653,7 +753,7 @@ async function joinRoom(me,other,lg,onMsg,onPeer){
 const MNAME={A:'🎙️ Giọng nói trực tiếp',B:'📱 Điện thoại làm mic',C:'⌨️ Tìm kiếm thủ công'};
 function chooseMethod(m){
   if(method)return;
-  if(!rows.length){alert('Hãy chọn file Excel và cột dò tên trước.');return}
+  if(!rows.length){dlgAlert('Hãy chọn file Excel và cột dò tên trước.');return}
   method=m;document.body.dataset.m=m;
   $('picker').hidden=true;$('panels').hidden=false;$('work').hidden=false;
   ['A','B','C'].forEach(x=>$('p'+x).hidden=x!==m);
@@ -741,7 +841,7 @@ function mstart(){
   };
   r.onend=()=>{mprefix=mbuf;mrec=null;const quick=Date.now()-mt0<600;if(mOn&&!mPaused)setTimeout(mstart,quick?900:200)};
   r.onerror=e=>{
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){mstop();alert('Chưa cho phép dùng micro. Hãy cấp quyền micro cho trang này.')}
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){mstop();dlgAlert('Chưa cho phép dùng micro. Hãy cấp quyền micro cho trang này.')}
     else if(e.error==='network')mlog('Nhận dạng giọng nói báo mất mạng','bad');
   };
   mt0=Date.now();try{r.start()}catch{}
@@ -808,7 +908,7 @@ $('mskip').onclick=()=>mctl({k:'skip'});
 $('mcands').onclick=e=>{const it=e.target.closest('.mc');if(!it||!mdup)return;mdup.ki=+it.dataset.i;drawDup();mctl({k:'sel',i:mdup.ki})};
 $('mbtn').onclick=()=>{
   if(mOn){mstop();return}
-  if(!SR){alert('Trình duyệt không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome.');return}
+  if(!SR){dlgAlert('Trình duyệt không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome.');return}
   audio();mOn=true;$('mbtn').textContent='⏹ Dừng nghe';mlock();mstart();
 };
 function mpingOnce(){
@@ -850,6 +950,66 @@ $('bjoin').onclick=()=>startMic($('codeIn').value);
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')startMic($('codeIn').value)});
 if(!FB_OK&&!window.__FB_MOCK)$('cfgwarn').hidden=false;
 {const m=/[#&]s=([A-Za-z0-9-]+)/.exec(location.hash);if(m)startMic(m[1])}
+
+/* ================= v3: cửa sổ nổi, cài đặt, màu tô ================= */
+function dlgShow({title,msg,icon,okText,cancelText,danger}){
+  return new Promise(res=>{
+    const m=$('modal'),ok=$('mOk'),cn=$('mCancel');
+    $('mIcon').textContent=icon||'ℹ️';$('mTitle').textContent=title||'';$('mMsg').textContent=msg||'';
+    ok.textContent=okText||'Đã hiểu';ok.className=danger?'danger':'';
+    cn.hidden=!cancelText;cn.textContent=cancelText||'';
+    const done=v=>{m.hidden=true;ok.onclick=cn.onclick=m.onclick=null;document.removeEventListener('keydown',kd,true);res(v)};
+    const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}};
+    ok.onclick=()=>done(true);cn.onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)};
+    document.addEventListener('keydown',kd,true);m.hidden=false;ok.focus();
+  });
+}
+const dlgAlert=(msg,o={})=>dlgShow({title:o.title||'Thông báo',msg,icon:o.icon||'⚠️',okText:'Đã hiểu'});
+const dlgConfirm=(msg,o={})=>dlgShow({title:o.title||'Xác nhận',msg,icon:o.icon||'❓',okText:o.ok||'Đồng ý',cancelText:'Hủy',danger:o.danger});
+
+/* tab cài đặt */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==t.dataset.tab);
+});
+/* nút chọn nhanh (thay cho ô chọn) và nút tăng giảm */
+const segSync=seg=>{const v=$(seg.dataset.for).value;seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
+document.querySelectorAll('.seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const sel=$(seg.dataset.for);sel.value=b.dataset.v;sel.dispatchEvent(new Event('change'));segSync(seg);
+}));
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+  const i=$(b.dataset.for),v=Math.min(+i.max,Math.max(+i.min,Math.round(((+i.value||0)+ +b.dataset.step)*10)/10));
+  i.value=v;i.dispatchEvent(new Event('change'));
+});
+/* ghi nhớ cài đặt trên thiết bị */
+['N','tol','vol','vib','mN','mvib','msnd'].forEach(id=>{
+  const e=$(id),k='set_'+id;let v=null;try{v=localStorage.getItem(k)}catch{}
+  if(v!==null){if(e.type==='checkbox')e.checked=v==='1';else e.value=v}
+  e.addEventListener('change',()=>{try{localStorage.setItem(k,e.type==='checkbox'?(e.checked?'1':'0'):e.value)}catch{}});
+});
+$('vol').addEventListener('input',()=>{$('volv').textContent=$('vol').value+'%'});
+$('volv').textContent=$('vol').value+'%';
+document.querySelectorAll('.seg').forEach(segSync);
+/* chọn file: hiện tên file, kéo thả */
+$('file').addEventListener('change',e=>{const f=e.target.files[0];$('fname').textContent=f?f.name:'Chọn hoặc kéo thả file Excel (.xlsx)';$('fbox').classList.toggle('has',!!f)});
+['dragover','dragenter'].forEach(ev=>$('fbox').addEventListener(ev,e=>{e.preventDefault();$('fbox').classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>$('fbox').addEventListener(ev,()=>$('fbox').classList.remove('drag')));
+$('fbox').addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length){$('file').files=e.dataTransfer.files;$('file').dispatchEvent(new Event('change'))}});
+function sumUpdate(){$('sumline').textContent=rows.length?`📄 ${fileName}.xlsx · ${rows.length} dòng`:'Chưa chọn file Excel'}
+/* màu tô */
+const MK_DEFAULT='#92d050',MK_SET=['#92d050','#ffeb3b','#ffb74d','#64b5f6','#f48fb1','#ce93d8','#4dd0e1','#b0bec5'];
+$('swatches').innerHTML=MK_SET.map(c=>`<button class="sw-color" data-c="${c}" style="background:${c}" aria-label="Màu ${c}"></button>`).join('');
+const markHex=()=>$('mcolor').value||MK_DEFAULT;
+function applyMark(hex,save=true){
+  const n=parseInt(hex.slice(1),16),lum=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255,st=document.documentElement.style;
+  st.setProperty('--mk',hex);st.setProperty('--mkink',lum>0.6?'#16302b':'#ffffff');$('mcolor').value=hex;
+  document.querySelectorAll('.sw-color').forEach(b=>b.classList.toggle('on',b.dataset.c===hex.toLowerCase()));
+  if(save){try{localStorage.setItem('mkcolor',hex)}catch{}}
+}
+document.querySelectorAll('.sw-color').forEach(b=>b.onclick=()=>applyMark(b.dataset.c));
+$('mcolor').addEventListener('input',()=>applyMark($('mcolor').value));
+$('mkreset').onclick=()=>applyMark(MK_DEFAULT);
+{let c=null;try{c=localStorage.getItem('mkcolor')}catch{}applyMark(/^#[0-9a-f]{6}$/i.test(c||'')?c:MK_DEFAULT,false)}
 window.__hooks={chooseMethod,resetMethod};
 </script>
 </body>
