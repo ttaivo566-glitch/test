@@ -181,6 +181,13 @@ input[type=color]{padding:3px;height:46px;width:90px;border-radius:12px;cursor:p
 .mbox .macts{display:flex;gap:10px}.mbox .macts button{flex:1}
 .mbox button.danger{background:var(--nf)}
 @media(max-width:560px){#modal{place-items:end center;padding:0}.mbox{border-radius:24px 24px 0 0;width:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+/* màn chờ */
+#busy{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#06141290;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:16px}
+.bbox{width:min(340px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:28px 22px;box-shadow:0 24px 70px #0008;text-align:center;animation:pop .18s ease-out}
+.spin{width:48px;height:48px;border-radius:50%;border:5px solid var(--soft);border-top-color:var(--acc);margin:0 auto 16px;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.bbox b{display:block;font-size:17px}.bbox small{display:block;margin-top:4px;min-height:1.5em;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 </style>
 </head>
 <body>
@@ -196,7 +203,7 @@ input[type=color]{padding:3px;height:46px;width:90px;border-radius:12px;cursor:p
     <div class="brow"><input id="codeIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bjoin">Vào</button></div>
     <p id="joinErr" class="warn"></p>
   </div>
-  <p class="ver">Bản 06/12 · giao diện mới</p>
+  <p class="ver">Bản 07/12 · Google Sheet</p>
   <p id="cfgwarn" class="warn" hidden>Chưa dán cấu hình Firebase vào đầu file (chỉ cần cho chế độ điện thoại làm mic).</p>
 </section>
 
@@ -236,10 +243,29 @@ input[type=color]{padding:3px;height:46px;width:90px;border-radius:12px;cursor:p
       <button class="tab" data-tab="t3">🔊 Âm thanh</button><button class="tab" data-tab="t4">🎨 Màu</button>
     </div>
     <div class="pane" id="t1">
+      <div class="fld"><b>Nguồn dữ liệu</b>
+        <div class="seg" data-for="src"><button data-v="file">📄 Tải file Excel</button><button data-v="sheet">☁️ Link Google Sheet</button></div>
+        <select id="src" hidden><option value="file">file</option><option value="sheet">sheet</option></select></div>
+      <div id="srcFile">
       <label class="filebox" id="fbox" for="file"><span class="fi">📄</span><span><b id="fname">Chọn hoặc kéo thả file Excel (.xlsx)</b><small>Dữ liệu chỉ được đọc trên thiết bị này</small></span></label>
       <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      </div>
+      <div id="srcSheet" hidden>
+        <p id="gcfg" class="warn" hidden>Chưa dán link cầu nối vào đầu file HTML (dòng GS_URL).</p>
+        <div class="fld"><b>Link Google Sheet</b>
+          <div class="brow"><input id="gurl" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link Google Sheet"><button id="gload">Tải</button></div>
+          <small>Sheet cần để quyền “Bất kỳ ai có đường liên kết” là Người chỉnh sửa. Danh sách được tải về máy một lần, dò xong bấm Lưu lên Sheet.</small>
+          <div class="brow" style="margin-top:6px"><button class="alt" id="gtest">Kiểm tra kết nối</button></div></div>
+        <div class="fld"><b>Cách đánh dấu trên Sheet</b>
+          <div class="seg" data-for="gmode"><button data-v="color">Tô màu</button><button data-v="tick">Tích cột “Đã dò”</button><button data-v="both">Cả hai</button></div>
+          <small>Cột “Đã dò” tự tạo ở cuối bảng nếu chưa có. Màu tô lấy theo tab Màu.</small>
+          <select id="gmode" hidden><option value="color">color</option><option value="tick">tick</option><option value="both">both</option></select></div>
+        <div class="fld"><b>Tự lưu sau mỗi</b>
+          <div class="stepper"><button class="alt" data-step="-5" data-for="gauto" aria-label="Giảm">−</button><input id="gauto" type="number" min="0" max="100" step="5" value="0" inputmode="numeric"><button class="alt" data-step="5" data-for="gauto" aria-label="Tăng">＋</button><span class="unit">ô</span></div>
+          <small>Đặt 0 để chỉ lưu khi bấm nút Lưu lên Sheet.</small></div>
+      </div>
       <div class="fgrid">
-        <div class="fld"><b>Sheet</b><select id="sheet"></select></div>
+        <div class="fld"><b id="shLbl">Sheet</b><select id="sheet"></select></div>
         <div class="fld"><b>Dòng tiêu đề</b><input type="number" id="hdr" min="1" value="1" inputmode="numeric"></div>
         <div class="fld"><b>Cột dò tên</b><select id="col"></select></div>
         <div class="fld"><b>Cột phụ 1</b><select id="xcol"></select><small>Hiện khi trùng tên, ví dụ ngày sinh</small></div>
@@ -276,7 +302,7 @@ input[type=color]{padding:3px;height:46px;width:90px;border-radius:12px;cursor:p
       <div class="prev"><span>✓</span><span>Ví dụ một dòng đã đánh dấu</span></div>
       <div style="margin-top:12px"><button class="alt" id="mkreset">Về màu mặc định</button></div>
     </div>
-    <p class="ver">Bản 06/12 · giao diện mới</p>
+    <p class="ver">Bản 07/12 · Google Sheet</p>
   </div>
 </details>
 
@@ -305,6 +331,9 @@ input[type=color]{padding:3px;height:46px;width:90px;border-radius:12px;cursor:p
 <div id="work" hidden>
 <div class="tools">
   <button class="alt" id="undo">Hoàn tác tên cuối</button>
+  <button id="gsave" hidden>☁️ Lưu lên Sheet (0)</button>
+  <button class="alt" id="greload" hidden>🔄 Tải lại dữ liệu</button>
+  <button class="alt" id="gscan" hidden>🔍 Quét ô đã tô</button>
   <button class="alt" id="exp">Tải Excel đã tô màu</button>
   <button class="alt" id="clr">Xóa đánh dấu</button>
 </div>
@@ -313,6 +342,7 @@ input[type=color]{padding:3px;height:46px;width:90px;border-radius:12px;cursor:p
 </main>
 
 
+<div id="busy" hidden role="status" aria-live="polite"><div class="bbox"><div class="spin"></div><b id="bTitle">Đang xử lý…</b><small id="bSub"></small></div></div>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="mbox"><div class="ic" id="mIcon">ℹ️</div><h3 id="mTitle"></h3><p id="mMsg"></p>
     <div class="macts"><button class="alt" id="mCancel">Hủy</button><button id="mOk">Đã hiểu</button></div></div>
@@ -350,6 +380,9 @@ const FIREBASE_CONFIG={
   messagingSenderId: "551000986483",
   appId: "1:551000986483:web:e3a26b70779b76e4caab06"
 };
+/* ===== DÁN LINK CẦU NỐI GOOGLE SHEET (Apps Script, kết thúc bằng /exec) VÀ MÃ BÍ MẬT (giống trong Code.gs) ===== */
+const GS_URL="DÁN_LINK_EXEC_VÀO_ĐÂY";
+const GS_SECRET="DOI-MA-NAY-THANH-CHUOI-BAT-KY";
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -391,6 +424,7 @@ function play(kind){
 }
 
 /* ---------- Excel ---------- */
+let src='file',SHEET=null,gWs=null,saved=new Set(),saving=false,scanKey='',scanning=false;
 let wb,ws,fileName='danh-sach',rows=[],undo=[],running=false,paused=false,chooser=null,rec,buf='',prefix='',timer,t0=0,wl;
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')
   .replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
@@ -408,11 +442,12 @@ $('file').onchange=async e=>{
   wb.worksheets.forEach((s,i)=>$('sheet').add(new Option(s.name,i)));
   pickSheet();
 };
-$('sheet').onchange=pickSheet;$('hdr').onchange=pickSheet;
+$('sheet').onchange=()=>{if(src==='sheet')gTabChange();else pickSheet()};$('hdr').onchange=pickSheet;
 $('col').onchange=build;$('xcol').onchange=build;$('xcol2').onchange=build;
 
 function pickSheet(){
-  ws=wb.worksheets[+$('sheet').value];
+  ws=src==='sheet'?gWs:(wb&&wb.worksheets[+$('sheet').value]);
+  if(!ws)return;
   const h=+$('hdr').value||1;
   $('col').innerHTML='';$('xcol').innerHTML='';$('xcol2').innerHTML='';
   $('xcol').add(new Option('(không dùng)',0));$('xcol2').add(new Option('(không dùng)',0));
@@ -423,7 +458,7 @@ function pickSheet(){
   build();
 }
 function build(){
-  rows=[];undo=[];
+  rows=[];undo=[];saved=src==='sheet'?loadSaved():new Set();
   const h=+$('hdr').value||1,c=+$('col').value,xc=+$('xcol').value,xc2=+$('xcol2').value,marks=loadMarks();
   for(let r=h+1;r<=ws.rowCount;r++){
     const row=ws.getRow(r),t=row.getCell(c).text.trim();
@@ -433,8 +468,8 @@ function build(){
   count();runSearch();sumUpdate();
 }
 const rowEl=i=>$('list').children[i];
-function upd(i){rowEl(i).classList.toggle('ok',rows[i].m);count()}
-function count(){$('cnt').textContent=`${rows.filter(x=>x.m).length} / ${rows.length}`}
+function upd(i){rowEl(i).classList.toggle('ok',rows[i].m);if(!rows[i].m&&saved.delete(rows[i].r))persistSaved();count()}
+function count(){$('cnt').textContent=`${rows.filter(x=>x.m).length} / ${rows.length}`;updSave()}
 function focusRow(i){
   const el=rowEl(i);if(!el)return;
   const off=Math.max(innerHeight*0.3,$('top').offsetHeight+50);   /* chừa chỗ cho thanh trên */
@@ -444,6 +479,7 @@ function toggle(i){
   rows[i].m=!rows[i].m;
   rows[i].m?undo.push(i):undo=undo.filter(x=>x!==i);
   upd(i);saveMarks();
+  if(src==='sheet'){const n=+$('gauto').value||0;if(n>0&&pendingN()>=n)gSave(true)}
 }
 $('list').onclick=e=>{
   const d=e.target.closest('.row');if(!d)return;
@@ -453,8 +489,8 @@ $('list').onclick=e=>{
 };
 $('undo').onclick=()=>{const i=undo.pop();if(i!==undefined){rows[i].m=false;upd(i);saveMarks();focusRow(i);$('msg').textContent='Đã hoàn tác: '+rows[i].t}};
 $('clr').onclick=async()=>{
-  if(!rows.length||!(await dlgConfirm('Xóa toàn bộ đánh dấu của cột này? Thao tác này không hoàn tác được.',{title:'Xóa đánh dấu',ok:'Xóa',danger:true,icon:'🗑️'})))return;
-  rows.forEach((x,i)=>{x.m=false;rowEl(i).classList.remove('ok')});undo=[];count();saveMarks();
+  if(!rows.length||!(await dlgConfirm('Xóa toàn bộ đánh dấu của cột này? Thao tác này không hoàn tác được.'+(src==='sheet'?'\nMàu đã lưu trên Google Sheet sẽ không bị xóa.':''),{title:'Xóa đánh dấu',ok:'Xóa',danger:true,icon:'🗑️'})))return;
+  rows.forEach((x,i)=>{x.m=false;rowEl(i).classList.remove('ok')});undo=[];saved=new Set();persistSaved();count();saveMarks();
 };
 $('exp').onclick=async()=>{
   if(!ws)return;
@@ -672,7 +708,7 @@ function stop(){
 $('go').onclick=()=>{
   if(running){stop();return}
   if(!SR){dlgAlert('Trình duyệt không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome (Android/máy tính) hoặc Edge.');return}
-  if(!rows.length){dlgAlert('Hãy chọn file Excel và cột dò tên trước.');return}
+  if(!rows.length){dlgAlert('Hãy chọn file Excel (hoặc tải Google Sheet) và cột dò tên trước.');return}
   audio();running=true;$('go').textContent='Dừng nghe';$('heard').textContent='';
   $('setup').open=false;lock();startRec();
 };
@@ -753,7 +789,8 @@ async function joinRoom(me,other,lg,onMsg,onPeer){
 const MNAME={A:'🎙️ Giọng nói trực tiếp',B:'📱 Điện thoại làm mic',C:'⌨️ Tìm kiếm thủ công'};
 function chooseMethod(m){
   if(method)return;
-  if(!rows.length){dlgAlert('Hãy chọn file Excel và cột dò tên trước.');return}
+  if(!rows.length){dlgAlert('Hãy chọn file Excel (hoặc tải Google Sheet) và cột dò tên trước.');return}
+  if(src==='sheet'&&scanKey!==skey()&&!scanning){gScan(false).then(()=>chooseMethod(m));return}
   method=m;document.body.dataset.m=m;
   $('picker').hidden=true;$('panels').hidden=false;$('work').hidden=false;
   ['A','B','C'].forEach(x=>$('p'+x).hidden=x!==m);
@@ -982,7 +1019,7 @@ document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
   i.value=v;i.dispatchEvent(new Event('change'));
 });
 /* ghi nhớ cài đặt trên thiết bị */
-['N','tol','vol','vib','mN','mvib','msnd'].forEach(id=>{
+['N','tol','vol','vib','mN','mvib','msnd','gmode','gauto'].forEach(id=>{
   const e=$(id),k='set_'+id;let v=null;try{v=localStorage.getItem(k)}catch{}
   if(v!==null){if(e.type==='checkbox')e.checked=v==='1';else e.value=v}
   e.addEventListener('change',()=>{try{localStorage.setItem(k,e.type==='checkbox'?(e.checked?'1':'0'):e.value)}catch{}});
@@ -995,7 +1032,10 @@ $('file').addEventListener('change',e=>{const f=e.target.files[0];$('fname').tex
 ['dragover','dragenter'].forEach(ev=>$('fbox').addEventListener(ev,e=>{e.preventDefault();$('fbox').classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>$('fbox').addEventListener(ev,()=>$('fbox').classList.remove('drag')));
 $('fbox').addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length){$('file').files=e.dataTransfer.files;$('file').dispatchEvent(new Event('change'))}});
-function sumUpdate(){$('sumline').textContent=rows.length?`📄 ${fileName}.xlsx · ${rows.length} dòng`:'Chưa chọn file Excel'}
+function sumUpdate(){
+  if(src==='sheet'){$('sumline').textContent=SHEET&&rows.length?`☁️ ${SHEET.title} · ${rows.length} dòng`:'Chưa tải Google Sheet';return}
+  $('sumline').textContent=rows.length?`📄 ${fileName}.xlsx · ${rows.length} dòng`:'Chưa chọn file Excel';
+}
 /* màu tô */
 const MK_DEFAULT='#92d050',MK_SET=['#92d050','#ffeb3b','#ffb74d','#64b5f6','#f48fb1','#ce93d8','#4dd0e1','#b0bec5'];
 $('swatches').innerHTML=MK_SET.map(c=>`<button class="sw-color" data-c="${c}" style="background:${c}" aria-label="Màu ${c}"></button>`).join('');
@@ -1010,6 +1050,186 @@ document.querySelectorAll('.sw-color').forEach(b=>b.onclick=()=>applyMark(b.data
 $('mcolor').addEventListener('input',()=>applyMark($('mcolor').value));
 $('mkreset').onclick=()=>applyMark(MK_DEFAULT);
 {let c=null;try{c=localStorage.getItem('mkcolor')}catch{}applyMark(/^#[0-9a-f]{6}$/i.test(c||'')?c:MK_DEFAULT,false)}
+
+/* ================= v4: GOOGLE SHEET (cầu nối Apps Script) ================= */
+const GS_OK=/^https:\/\/script\.google\.com\/.+\/exec/.test(GS_URL);
+const gid=u=>{const m=/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/.exec(u||'');return m?m[1]:null};
+const colLetter=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+function makeWs(v){
+  const cols=v.reduce((m,r)=>Math.max(m,r.length),0);
+  const cell=(r,c)=>({text:String((v[r-1]&&v[r-1][c-1])??'')});
+  return{rowCount:v.length,columnCount:cols,getColumn:i=>({letter:colLetter(i)}),getRow:r=>({getCell:c=>cell(r,c)})};
+}
+/* màn chờ */
+function busyOn(t,s){$('bTitle').textContent=t||'Đang xử lý…';$('bSub').textContent=s||'';$('busy').hidden=false}
+function busyText(t,s){$('bTitle').textContent=t;$('bSub').textContent=s||''}
+function busyOff(){$('busy').hidden=true}
+/* gọi cầu nối */
+async function gcall(payload,{timeout=60000}={}){
+  if(!GS_OK)throw{code:'CFG',msg:'Chưa dán link cầu nối vào đầu file HTML (dòng GS_URL). Xem hướng dẫn dán script.'};
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),timeout);
+  try{
+    const res=await fetch(GS_URL,{method:'POST',body:JSON.stringify({...payload,secret:GS_SECRET}),signal:ac.signal});
+    const j=await res.json();
+    if(!j.ok)throw j;
+    return j;
+  }catch(e){
+    if(e&&e.msg)throw e;
+    if(e&&e.name==='AbortError')throw{code:'TIMEOUT',msg:'Chờ quá lâu mà chưa có phản hồi. Hãy kiểm tra mạng rồi thử lại.'};
+    throw{code:'NET',msg:'Không kết nối được cầu nối. Hãy kiểm tra mạng, link /exec, và mục “Ai có quyền truy cập” của script phải là “Bất kỳ ai”.'};
+  }finally{clearTimeout(to)}
+}
+function gError(e,title){
+  const m=(e&&e.msg)||String(e||'Lỗi không rõ');
+  const icon={SECRET:'🔑',ACCESS:'🔒',URL:'🔗',TAB:'📑',NET:'📡',TIMEOUT:'⏱️',CFG:'🛠️'}[e&&e.code]||'⚠️';
+  dlgAlert(m,{title:title||'Google Sheet',icon});
+}
+/* các ô đã lưu */
+const skey=()=>'saved:'+fileName+'|'+$('sheet').value+'|'+$('col').value;
+function loadSaved(){try{return new Set(JSON.parse(localStorage.getItem(skey())||'[]'))}catch{return new Set()}}
+function persistSaved(){if(src!=='sheet')return;try{localStorage.setItem(skey(),JSON.stringify([...saved]))}catch{}}
+const pendingN=()=>src==='sheet'?rows.filter(x=>x.m&&!saved.has(x.r)).length:0;
+function updSave(){
+  const on=src==='sheet'&&!!SHEET;
+  $('gsave').hidden=!on;$('greload').hidden=!on;$('gscan').hidden=!on;$('exp').hidden=on;
+  if(on){const n=pendingN();$('gsave').textContent=`☁️ Lưu lên Sheet (${n})`;$('gsave').disabled=n===0||saving}
+}
+/* đổi nguồn dữ liệu */
+function resetData(){
+  rows=[];undo=[];saved=new Set();ws=null;gWs=null;SHEET=null;
+  ['sheet','col','xcol','xcol2'].forEach(id=>{$(id).innerHTML=''});
+  $('list').innerHTML='';count();sumUpdate();
+}
+$('src').addEventListener('change',()=>{
+  const v=$('src').value;if(v===src)return;
+  if(running)stop();
+  src=v;$('srcFile').hidden=v!=='file';$('srcSheet').hidden=v!=='sheet';
+  $('shLbl').textContent=v==='sheet'?'Tab':'Sheet';
+  resetData();
+});
+$('gcfg').hidden=GS_OK;
+try{$('gurl').value=localStorage.getItem('gs_url')||''}catch{}
+/* tải Google Sheet */
+async function gReadTab(){
+  busyText('Đang tải danh sách…','Tab “'+$('sheet').value+'”');
+  const r=await gcall({action:'read',sheetUrl:SHEET.url,sheet:$('sheet').value});
+  gWs=makeWs(r.values);
+  pickSheet();
+}
+async function gAfterLoad(){
+  const n=pendingN();
+  if(n&&!(await dlgConfirm(`Có ${n} ô đã dò nhưng chưa lưu lên Sheet từ lần trước. Giữ lại các đánh dấu này?`,{title:'Khôi phục phiên dò',ok:'Giữ lại',icon:'🕘'}))){
+    rows.forEach((x,i)=>{if(x.m&&!saved.has(x.r)){x.m=false;rowEl(i).classList.remove('ok')}});
+    saveMarks();count();
+  }
+}
+async function gLoad(){
+  const url=$('gurl').value.trim(),id=gid(url);
+  if(!id){dlgAlert('Link chưa đúng. Hãy dán đường link mở từ Google Sheets, dạng docs.google.com/spreadsheets/d/…',{title:'Link Google Sheet',icon:'🔗'});return}
+  if(!GS_OK){gError({code:'CFG',msg:'Chưa dán link cầu nối vào đầu file HTML (dòng GS_URL). Xem hướng dẫn dán script.'});return}
+  busyOn('Đang kết nối Google Sheet','Lần đầu có thể mất vài giây');
+  let err=null;
+  try{
+    const t=await gcall({action:'tabs',sheetUrl:url});
+    if(!t.tabs.length)throw{msg:'Sheet này không có tab nào.'};
+    SHEET={url,id,title:t.title};fileName='gs:'+id;
+    $('sheet').innerHTML='';t.tabs.forEach(x=>$('sheet').add(new Option(x.name,x.name)));
+    try{localStorage.setItem('gs_url',url)}catch{}
+    await gReadTab();
+  }catch(e){err=e;SHEET=null}
+  busyOff();
+  if(err){gError(err);resetData();return}
+  await gAfterLoad();
+}
+async function gTabChange(){
+  if(!SHEET)return;
+  busyOn('Đang tải tab','“'+$('sheet').value+'”');
+  let err=null;try{await gReadTab()}catch(e){err=e}
+  busyOff();
+  if(err){gError(err);return}
+  await gAfterLoad();
+}
+$('gload').onclick=gLoad;
+$('gurl').addEventListener('keydown',e=>{if(e.key==='Enter')gLoad()});
+$('greload').onclick=async()=>{
+  if(!SHEET)return;
+  const n=pendingN();
+  if(n&&!(await dlgConfirm(`Còn ${n} ô chưa lưu. Tải lại sẽ giữ các đánh dấu này, nhưng nếu Sheet đã bị chèn hoặc xóa dòng thì vị trí có thể lệch. Nên bấm Lưu lên Sheet trước. Vẫn tải lại?`,{title:'Tải lại dữ liệu',ok:'Tải lại',icon:'🔄'})))return;
+  const keep=[$('col').value,$('xcol').value,$('xcol2').value];
+  busyOn('Đang tải lại danh sách','Tab “'+$('sheet').value+'”');
+  let err=null;try{await gReadTab()}catch(e){err=e}
+  busyOff();
+  if(err){gError(err);return}
+  ['col','xcol','xcol2'].forEach((id,k)=>{if([...$(id).options].some(o=>o.value===keep[k]))$(id).value=keep[k]});
+  build();$('msg').textContent='Đã tải lại danh sách từ Google Sheet.';
+  await gScan(false);
+};
+$('gtest').onclick=async()=>{
+  const url=$('gurl').value.trim();
+  busyOn('Đang kiểm tra kết nối','Cầu nối Google Apps Script');
+  let r=null,err=null;
+  try{r=await gcall({action:'ping',sheetUrl:url||undefined},{timeout:30000})}catch(e){err=e}
+  busyOff();
+  if(err){gError(err,'Kiểm tra kết nối');return}
+  dlgAlert(url?`Kết nối tốt. Mở được Sheet “${r.title}”.`:'Cầu nối đang hoạt động. Hãy dán link Sheet rồi bấm lại để kiểm tra quyền truy cập.',{title:'Kết nối',icon:'✅'});
+};
+/* lưu lên Sheet: một lệnh duy nhất cho mọi ô chờ lưu */
+async function gSave(silent){
+  if(saving||!SHEET)return;
+  const items=rows.filter(x=>x.m&&!saved.has(x.r)).map(x=>({row:x.r,name:x.t}));
+  if(!items.length){if(!silent)dlgAlert('Không có ô nào đang chờ lưu.',{title:'Lưu lên Sheet',icon:'ℹ️'});return}
+  saving=true;updSave();
+  if(silent)$('msg').textContent=`Đang tự lưu ${items.length} ô lên Sheet…`;
+  else busyOn('Đang lưu lên Google Sheet',`${items.length} ô, vui lòng chờ`);
+  let r=null,err=null;
+  try{
+    r=await gcall({action:'mark',sheetUrl:SHEET.url,sheet:$('sheet').value,nameCol:+$('col').value,items,mode:$('gmode').value,color:markHex(),headerRow:+$('hdr').value||1},{timeout:90000});
+  }catch(e){err=e}
+  saving=false;
+  if(!silent)busyOff();
+  if(err){
+    updSave();
+    if(silent)$('msg').textContent='Tự lưu bị lỗi: '+(err.msg||'không rõ')+' Hãy bấm Lưu lên Sheet để thử lại.';
+    else gError(err,'Lưu lên Sheet');
+    return;
+  }
+  const skip=new Set(r.skipped||[]),byR=new Map(rows.map(x=>[x.r,x]));
+  items.forEach(it=>{if(!skip.has(it.row)&&byR.get(it.row)&&byR.get(it.row).m)saved.add(it.row)});
+  persistSaved();updSave();
+  const sk=[...skip];
+  if(silent){$('msg').textContent=`Đã tự lưu ${r.done} ô lên Sheet.`+(sk.length?` Bỏ qua ${sk.length} ô vì tên đã khác.`:'');return}
+  if(sk.length)dlgAlert(`Đã lưu ${r.done} ô. Bỏ qua ${sk.length} ô vì tên ở dòng đó trên Sheet đã khác (dòng ${sk.slice(0,10).join(', ')}${sk.length>10?'…':''}). Hãy bấm Tải lại dữ liệu rồi dò lại các tên này.`,{title:'Đã lưu một phần',icon:'⚠️'});
+  else dlgAlert(`Đã lưu ${r.done} ô lên Google Sheet.`,{title:'Đã lưu',icon:'✅'});
+}
+$('gsave').onclick=()=>gSave(false);
+/* quét các ô đã tô / đã tích từ trước trên Sheet */
+async function gScan(manual){
+  if(!SHEET||!rows.length||scanning)return;
+  scanning=true;scanKey=skey();
+  busyOn('Đang quét ô đã tô trên Sheet','Tab “'+$('sheet').value+'”');
+  let r=null,err=null;
+  try{r=await gcall({action:'scan',sheetUrl:SHEET.url,sheet:$('sheet').value,nameCol:+$('col').value,headerRow:+$('hdr').value||1},{timeout:60000})}catch(e){err=e}
+  busyOff();scanning=false;
+  if(err){if(manual)gError(err,'Quét ô đã tô');else $('msg').textContent='Chưa quét được ô đã tô: '+(err.msg||'lỗi không rõ');return}
+  const byR=new Map(rows.map((x,i)=>[x.r,i])),want=markHex().toLowerCase(),hit=new Set();
+  r.ticked.forEach(x=>{if(byR.has(x))hit.add(x)});
+  const same=r.rows.filter(a=>a[1]===want&&byR.has(a[0]));
+  same.forEach(a=>hit.add(a[0]));
+  if(!same.length){
+    const cnt={};r.rows.forEach(a=>{if(byR.has(a[0]))cnt[a[1]]=(cnt[a[1]]||0)+1});
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    if(top&&await dlgConfirm(`Phát hiện ${top[1]} ô tên đã tô màu ${top[0]} (khác màu đang chọn). Tính các ô này là đã dò?`,{title:'Ô đã tô trước đó',ok:'Tính là đã dò',icon:'🎨'}))
+      r.rows.forEach(a=>{if(a[1]===top[0]&&byR.has(a[0]))hit.add(a[0])});
+  }
+  let n=0;
+  hit.forEach(row=>{const i=byR.get(row);if(!rows[i].m){rows[i].m=true;rowEl(i).classList.add('ok');n++}saved.add(row)});
+  saveMarks();persistSaved();count();
+  if(n){$('msg').textContent=`Đã nhận ra ${n} ô được đánh dấu trước đó trên Sheet.`;if(manual)dlgAlert(`Đã nhận ra ${n} ô đánh dấu trước đó. Các ô này không cần lưu lại.`,{title:'Quét ô đã tô',icon:'✅'})}
+  else if(manual)dlgAlert(hit.size?`Thấy ${hit.size} ô đã tô hoặc tích, và chương trình đã đánh dấu sẵn các ô này.`:'Không thấy ô nào đã được tô hoặc tích trước đó trong cột này.',{title:'Quét ô đã tô',icon:'ℹ️'});
+}
+$('gscan').onclick=()=>gScan(true);
+
+addEventListener('beforeunload',e=>{if(src==='sheet'&&pendingN()>0){e.preventDefault();e.returnValue=''}});
 window.__hooks={chooseMethod,resetMethod};
 </script>
 </body>
